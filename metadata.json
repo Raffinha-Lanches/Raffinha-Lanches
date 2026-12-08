@@ -1,0 +1,11 @@
+{
+  "name": "Rafinha Lanches 1.0",
+  "description": "Sistema completo de pedidos, cardápio personalizável, controle de estoque por gramas e unidades, painel de motoboy e gestão financeira em tempo real para a Rafinha Lanches.",
+  "requestFramePermissions": [
+    "geolocation",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

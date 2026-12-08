@@ -1,0 +1,1238 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Operational user profile with display name and access role.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["cliente", "motoboy", "balcao", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "role", "createdAt", "updatedAt"]
+    },
+    "UserPrivateInfo": {
+      "title": "UserPrivateInfo",
+      "description": "Isolated PII record for a registered user (full name, CPF, email, phone, address).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "cpf": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 14
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 24
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "savedAddresses": {
+          "type": "array",
+          "description": "Up to 10 saved customer delivery addresses ({id, label, address})."
+        },
+        "accessPasswordHash": {
+          "type": "string",
+          "description": "Optional salted SHA-256 hash for manual staff/admin login.",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "accessPasswordSalt": {
+          "type": "string",
+          "description": "Salt paired with accessPasswordHash.",
+          "minLength": 8,
+          "maxLength": 64
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "fullName", "cpf", "email", "phone", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin privilege marker document.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "grantedBy", "createdAt"]
+    },
+    "StaffLink": {
+      "title": "StaffLink",
+      "description": "Verified Google Auth link marker for Motoboy and Balcao staff roles.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "grantedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "role": {
+          "type": "string",
+          "enum": ["motoboy", "balcao"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "grantedBy", "role", "createdAt"]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Kitchen ingredient, bun, packaging, or beverage tracked in kilograms (kg), grams (g), or units (un) with unit cost.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "category": {
+          "type": "string",
+          "enum": ["ingrediente", "pao", "bebida", "embalagem"]
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["g", "kg", "un"]
+        },
+        "quantity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 99999
+        },
+        "minQuantity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 99999
+        },
+        "criticalQuantity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 99999
+        },
+        "normalQuantity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 99999
+        },
+        "costPerUnit": {
+          "type": "number"
+        },
+        "isSoda": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "category", "unit", "quantity", "minQuantity", "costPerUnit", "isSoda", "updatedAt"]
+    },
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "Menu item with price, recipe ingredients in grams/units, and customization extras.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "category": {
+          "type": "string",
+          "enum": ["lanches", "kids", "tabuas", "porcoes", "bebidas", "xis", "sobremesas", "combos"]
+        },
+        "price": {
+          "type": "number"
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "available": {
+          "type": "boolean"
+        },
+        "isSoda": {
+          "type": "boolean"
+        },
+        "recipe": {
+          "type": "array"
+        },
+        "extras": {
+          "type": "array"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "name", "description", "category", "price", "imageUrl", "available", "isSoda", "recipe", "extras", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order synced across customer, kitchen/admin, and motoboy screens.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderNumber": {
+          "type": "number"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 240
+        },
+        "fulfillmentType": {
+          "type": "string",
+          "enum": ["entrega", "balcao"]
+        },
+        "tableNumber": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "paymentPending": {
+          "type": "boolean"
+        },
+        "attendantId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "attendantName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "items": {
+          "type": "array"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "deliveryFee": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "estimatedProductionCost": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["pix", "cartao", "dinheiro", "a_combinar"]
+        },
+        "needsChange": {
+          "type": "boolean"
+        },
+        "changeFor": {
+          "type": "number"
+        },
+        "changeAmount": {
+          "type": "number"
+        },
+        "hasSoda": {
+          "type": "boolean"
+        },
+        "sodaConfirmedByMotoboy": {
+          "type": "boolean"
+        },
+        "stockDeducted": {
+          "type": "boolean"
+        },
+        "sodaStockDeducted": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pendente", "confirmado", "preparo", "pronto", "saiu_para_entrega", "entregue", "cancelado"]
+        },
+        "motoboyId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "motoboyName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "pixCode": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "pixPaid": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "deliveredAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "cashClosingId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "whatsappNotificado": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id", "orderNumber", "customerId", "customerName", "customerPhone", "deliveryAddress",
+        "items", "subtotal", "deliveryFee", "total", "estimatedProductionCost",
+        "paymentMethod", "needsChange", "changeFor", "changeAmount",
+        "hasSoda", "sodaConfirmedByMotoboy", "stockDeducted", "sodaStockDeducted",
+        "status", "createdAt", "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time chat message between Admin-Customer or Admin-Motoboy.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["admin_cliente", "admin_motoboy"]
+        },
+        "threadUserId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "threadUserName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "senderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "senderRole": {
+          "type": "string",
+          "enum": ["cliente", "motoboy", "balcao", "admin"]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 800
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "channel", "threadUserId", "threadUserName", "senderId", "senderName", "senderRole", "text", "createdAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Cross-screen real-time notification event.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "targetRole": {
+          "type": "string",
+          "enum": ["all", "admin", "cliente", "motoboy", "balcao"]
+        },
+        "targetUserId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "type": {
+          "type": "string",
+          "enum": ["order", "delivery", "stock", "role", "message"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "targetRole", "title", "body", "type", "createdAt"]
+    },
+    "FinanceSettings": {
+      "title": "FinanceSettings",
+      "description": "Monthly operational fixed expenses, store status, Pix key, and delivery fee configuration.",
+      "type": "object",
+      "properties": {
+        "fixedExpenses": {
+          "type": "array"
+        },
+        "estimatedMonthlyOrders": {
+          "type": "number"
+        },
+        "deliveryFee": {
+          "type": "number"
+        },
+        "storeOpen": {
+          "type": "boolean"
+        },
+        "autoScheduleEnabled": {
+          "type": "boolean"
+        },
+        "openingHours": {
+          "type": "array"
+        },
+        "closedMessage": {
+          "type": "string"
+        },
+        "estimatedMinutesMin": {
+          "type": "number"
+        },
+        "estimatedMinutesMax": {
+          "type": "number"
+        },
+        "pixKey": {
+          "type": "string"
+        },
+        "pixMerchantName": {
+          "type": "string"
+        },
+        "pixMerchantCity": {
+          "type": "string"
+        },
+        "deliveryFeeMode": {
+          "type": "string",
+          "enum": ["fixed", "neighborhood", "distance"]
+        },
+        "neighborhoodFees": {
+          "type": "array",
+          "description": "Up to 150 neighborhood delivery fee rules ({id, neighborhood, fee})."
+        },
+        "storeAddress": {
+          "type": "string"
+        },
+        "storeLat": {
+          "type": "number"
+        },
+        "storeLng": {
+          "type": "number"
+        },
+        "distanceBaseFee": {
+          "type": "number"
+        },
+        "distanceBaseKm": {
+          "type": "number"
+        },
+        "distanceFeePerKm": {
+          "type": "number"
+        },
+        "maxDeliveryRadiusKm": {
+          "type": "number"
+        },
+        "whatsappProvider": {
+          "type": "string",
+          "enum": ["evolution", "meta_cloud", "disabled"]
+        },
+        "whatsappSenderPhone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "whatsappNotifyOnOutForDelivery": {
+          "type": "boolean"
+        },
+        "whatsappQuickReplies": {
+          "type": "array",
+          "description": "Up to 30 customizable WhatsApp quick-reply buttons ({id, label, text})."
+        },
+        "metaPhoneNumberId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "metaWabaId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "metaVerifiedName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "metaTemplateName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "metaTemplateLanguage": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "metaCloudWorkerUrl": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "cashAlterationEnabled": {
+          "type": "boolean"
+        },
+        "cashAffectProfitMargin": {
+          "type": "boolean"
+        },
+        "cashAffectStock": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["fixedExpenses", "estimatedMonthlyOrders", "deliveryFee", "updatedAt"]
+    },
+    "EmailLookup": {
+      "title": "EmailLookup",
+      "description": "SHA-256 email hash index mapping to a userId without exposing raw PII.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "displayName", "createdAt"]
+    },
+    "PhoneLookup": {
+      "title": "PhoneLookup",
+      "description": "SHA-256 normalized phone digits hash index mapping to a userId without exposing raw PII.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "userId", "displayName", "createdAt"]
+    },
+    "MotoboyExpense": {
+      "title": "MotoboyExpense",
+      "description": "Daily expense or note logged by a motoboy (fuel, store supply purchase) indicating payment source.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "motoboyId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "motoboyName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "category": {
+          "type": "string",
+          "enum": ["gasolina", "compra_loja", "manutencao", "outro"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "amount": {
+          "type": "number"
+        },
+        "paymentSource": {
+          "type": "string",
+          "enum": ["proprio_bolso", "caixa_empresa"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "receiptPhotoUrl": {
+          "type": "string",
+          "maxLength": 350000
+        },
+        "cashClosingId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "motoboyId", "motoboyName", "category", "description", "amount", "paymentSource", "createdAt", "updatedAt"]
+    },
+    "CashClosing": {
+      "title": "CashClosing",
+      "description": "End-of-day cash register closing summarizing delivered orders, motoboys, ingredients used, and expenses.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "closedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "closedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "orderNumbers": {
+          "type": "array"
+        },
+        "orderIds": {
+          "type": "array"
+        },
+        "totalOrdersCount": {
+          "type": "number"
+        },
+        "grossSales": {
+          "type": "number"
+        },
+        "deliveryFeesTotal": {
+          "type": "number"
+        },
+        "totalIngredientsCost": {
+          "type": "number"
+        },
+        "motoboyCompanyExpenses": {
+          "type": "number"
+        },
+        "motoboyPocketExpenses": {
+          "type": "number"
+        },
+        "netCashTotal": {
+          "type": "number"
+        },
+        "ingredientsConsumed": {
+          "type": "array"
+        },
+        "motoboySummaries": {
+          "type": "array"
+        },
+        "manualAdjustmentTotal": {
+          "type": "number"
+        },
+        "manualAdjustmentCost": {
+          "type": "number"
+        },
+        "adjustmentsCount": {
+          "type": "number"
+        },
+        "appliedToProfitMargin": {
+          "type": "boolean"
+        },
+        "appliedToStock": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id", "closedByUid", "closedByName", "orderNumbers", "orderIds",
+        "totalOrdersCount", "grossSales", "deliveryFeesTotal", "totalIngredientsCost",
+        "motoboyCompanyExpenses", "motoboyPocketExpenses", "netCashTotal",
+        "ingredientsConsumed", "motoboySummaries", "createdAt"
+      ]
+    },
+    "CashAdjustment": {
+      "title": "CashAdjustment",
+      "description": "Manual cash register alteration with optional propagation to profit margin reports and inventory.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dateKey": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10
+        },
+        "targetGroupId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "targetGroupName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "adjustmentType": {
+          "type": "string",
+          "enum": ["acrescimo", "desconto"]
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "amount": {
+          "type": "number"
+        },
+        "costDelta": {
+          "type": "number"
+        },
+        "inventoryItemId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "inventoryItemName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "inventoryUnit": {
+          "type": "string",
+          "enum": ["g", "kg", "un"]
+        },
+        "stockDelta": {
+          "type": "number"
+        },
+        "appliedToProfitMargin": {
+          "type": "boolean"
+        },
+        "appliedToStock": {
+          "type": "boolean"
+        },
+        "cashClosingId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id", "dateKey", "targetGroupId", "targetGroupName", "adjustmentType",
+        "description", "amount", "costDelta", "appliedToProfitMargin", "appliedToStock",
+        "createdByUid", "createdByName", "createdAt", "updatedAt"
+      ]
+    },
+    "PurchaseEntry": {
+      "title": "PurchaseEntry",
+      "description": "Supplier purchase entry logging stock replenishment and automatic weighted average cost recalculation.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inventoryItemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inventoryItemName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["g", "kg", "un"]
+        },
+        "supplierName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "invoiceNumber": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "quantityAdded": {
+          "type": "number"
+        },
+        "totalCost": {
+          "type": "number"
+        },
+        "unitCost": {
+          "type": "number"
+        },
+        "previousQuantity": {
+          "type": "number"
+        },
+        "newQuantity": {
+          "type": "number"
+        },
+        "previousCostPerUnit": {
+          "type": "number"
+        },
+        "newAverageCostPerUnit": {
+          "type": "number"
+        },
+        "recordedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "recordedByName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id", "inventoryItemId", "inventoryItemName", "unit", "supplierName",
+        "quantityAdded", "totalCost", "unitCost", "previousQuantity", "newQuantity",
+        "previousCostPerUnit", "newAverageCostPerUnit", "recordedByUid", "recordedByName", "createdAt"
+      ]
+    },
+    "StockMovement": {
+      "title": "StockMovement",
+      "description": "Audit trail entry for manual stock adjustments, supplier purchase entries, losses, and order deductions.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inventoryItemId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "inventoryItemName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["g", "kg", "un"]
+        },
+        "movementType": {
+          "type": "string",
+          "enum": ["entrada_compra", "baixa_pedido", "ajuste_manual", "perda_quebra"]
+        },
+        "quantityDelta": {
+          "type": "number"
+        },
+        "previousQuantity": {
+          "type": "number"
+        },
+        "newQuantity": {
+          "type": "number"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "actorUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "actorName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "actorRole": {
+          "type": "string",
+          "enum": ["cliente", "motoboy", "balcao", "admin"]
+        },
+        "orderId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "orderNumber": {
+          "type": "number"
+        },
+        "purchaseEntryId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id", "inventoryItemId", "inventoryItemName", "unit", "movementType",
+        "quantityDelta", "previousQuantity", "newQuantity", "reason",
+        "actorUid", "actorName", "actorRole", "createdAt"
+      ]
+    },
+    "AdminSecurityConfig": {
+      "title": "AdminSecurityConfig",
+      "description": "Admin-only hashed password configuration protecting sensitive administrative tabs.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pinHash": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "pinSalt": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 64
+        },
+        "updatedByUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "pinHash", "pinSalt", "updatedByUid", "updatedAt"]
+    },
+    "OrderReview": {
+      "title": "OrderReview",
+      "description": "Public customer rating (1-5 stars) and observation submitted after an order is delivered.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "orderNumber": {
+          "type": "number"
+        },
+        "customerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "rating": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 5
+        },
+        "comment": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "itemNames": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["id", "orderId", "orderNumber", "customerId", "customerName", "rating", "comment", "itemNames", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Operational user profile with role (cliente, motoboy, admin)."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateInfo" },
+      "description": "Isolated PII document (info) storing fullName, cpf, email, phone, address."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Admin role grant records."
+    },
+    "/staffLinks/{userId}": {
+      "schema": { "$ref": "#/entities/StaffLink" },
+      "description": "Verified Google Auth marker documents for Motoboy and Balcao accounts."
+    },
+    "/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Stock items measured in kilograms (kg), grams (g), or units (un) with unit cost (0 to 99999)."
+    },
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Menu catalog items with recipe and customization extras."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Real-time customer orders and delivery tracking."
+    },
+    "/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Real-time messages for Admin-Customer and Admin-Motoboy communication."
+    },
+    "/notifications/{notifId}": {
+      "schema": { "$ref": "#/entities/AppNotification" },
+      "description": "Real-time notifications broadcast across roles and users."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/FinanceSettings" },
+      "description": "Global operational settings such as fixed monthly expenses."
+    },
+    "/adminConfig/{configId}": {
+      "schema": { "$ref": "#/entities/AdminSecurityConfig" },
+      "description": "Admin-only security configuration storing salted SHA-256 hash for protected Admin tabs."
+    },
+    "/emailLookups/{lookupId}": {
+      "schema": { "$ref": "#/entities/EmailLookup" },
+      "description": "Email hash lookup pointing to registered customer userId."
+    },
+    "/phoneLookups/{lookupId}": {
+      "schema": { "$ref": "#/entities/PhoneLookup" },
+      "description": "Phone hash lookup pointing to registered userId."
+    },
+    "/motoboyExpenses/{expenseId}": {
+      "schema": { "$ref": "#/entities/MotoboyExpense" },
+      "description": "Daily motoboy expenses and notes (gasolina, compras para loja)."
+    },
+    "/cashClosings/{closingId}": {
+      "schema": { "$ref": "#/entities/CashClosing" },
+      "description": "Daily cash register closings with motoboy orders and ingredient consumption."
+    },
+    "/cashAdjustments/{adjustmentId}": {
+      "schema": { "$ref": "#/entities/CashAdjustment" },
+      "description": "Manual cash register adjustments optionally synced to profit margin reports and stock."
+    },
+    "/purchaseEntries/{entryId}": {
+      "schema": { "$ref": "#/entities/PurchaseEntry" },
+      "description": "Supplier purchase invoices and stock replenishment history with weighted average cost."
+    },
+    "/stockMovements/{movementId}": {
+      "schema": { "$ref": "#/entities/StockMovement" },
+      "description": "Immutable inventory audit trail recording manual edits, purchase entries, and order deductions."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/OrderReview" },
+      "description": "Customer ratings and feedback comments for delivered orders."
+    }
+  }
+}
