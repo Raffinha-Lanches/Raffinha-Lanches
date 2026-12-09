@@ -186,7 +186,6 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         if (
           isDesignatedAdminPhone ||
           existing.role === 'admin' ||
-          existing.role === 'motoboy' ||
           existing.role === 'balcao'
         ) {
           const pInfo = await fetchUserPrivateInfoForLogin(existing.uid);
@@ -586,7 +585,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1.5 text-slate-500">
                       <ShieldCheck className="w-3.5 h-3.5 text-[#23388F] shrink-0" />
-                      Equipe (Motoboy, Balcão e Admin) entra pelo celular + senha manual.
+                      Motoboy informa a senha ao abrir a Aba Motoboy; Balcão e Admin no login.
                     </span>
                     <button
                       type="button"

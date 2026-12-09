@@ -15,6 +15,8 @@ import {
   ClipboardCheck,
   ClipboardList,
   Clock,
+  Eye,
+  EyeOff,
   KeyRound,
   Lock,
   LogIn,
@@ -169,6 +171,8 @@ function RafinhaApp() {
   const [verifyingStaffAccess, setVerifyingStaffAccess] = useState(false);
   const [staffVerifyError, setStaffVerifyError] = useState<string | null>(null);
   const [staffGatePassword, setStaffGatePassword] = useState('');
+  const [showStaffGatePassword, setShowStaffGatePassword] = useState(false);
+  const [motoboyAuthModalOpen, setMotoboyAuthModalOpen] = useState(false);
   const [manualVerifiedUid, setManualVerifiedUid] = useState<string | null>(() => {
     try {
       return sessionStorage.getItem(MANUAL_VERIFIED_STORAGE_KEY);
@@ -215,6 +219,7 @@ function RafinhaApp() {
 
   useEffect(() => {
     setMotoboyViewMode('cliente');
+    setMotoboyAuthModalOpen(false);
   }, [userProfile?.uid, userProfile?.role]);
 
   useEffect(() => {
@@ -785,16 +790,15 @@ function RafinhaApp() {
       setAdminTabsUnlocked(false);
       return;
     }
+    const isUnverifiedMotoboy =
+      userProfile.role === 'motoboy' && !staffSessionReady;
     if (userProfile.role === 'admin' && !adminSessionReady) return;
-    if (
-      (userProfile.role === 'motoboy' || userProfile.role === 'balcao') &&
-      !staffSessionReady
-    ) {
+    if (userProfile.role === 'balcao' && !staffSessionReady) {
       return;
     }
 
     const ordersSource =
-      userProfile.role === 'cliente'
+      userProfile.role === 'cliente' || isUnverifiedMotoboy
         ? query(collection(db, 'orders'), where('customerId', '==', sessionUid))
         : query(collection(db, 'orders'), where('orderNumber', '>=', 1));
 
@@ -820,6 +824,7 @@ function RafinhaApp() {
                 shouldRingOrder = true;
               } else if (
                 userProfile.role === 'motoboy' &&
+                !isUnverifiedMotoboy &&
                 o.fulfillmentType !== 'balcao' &&
                 ['confirmado', 'preparo', 'pronto'].includes(o.status)
               ) {
@@ -827,6 +832,7 @@ function RafinhaApp() {
               }
             } else if (
               userProfile.role === 'motoboy' &&
+              !isUnverifiedMotoboy &&
               o.fulfillmentType !== 'balcao' &&
               !o.motoboyId &&
               ((prevStatus !== 'confirmado' && o.status === 'confirmado') ||
@@ -896,7 +902,10 @@ function RafinhaApp() {
           )
         : query(
             collection(db, 'notifications'),
-            where('targetRole', 'in', ['all', userProfile.role])
+            where('targetRole', 'in', [
+              'all',
+              isUnverifiedMotoboy ? 'cliente' : userProfile.role,
+            ])
           );
 
     const isInitialSnap = { current: true };
@@ -1028,7 +1037,10 @@ function RafinhaApp() {
     }
 
     let unsubExpenses = () => {};
-    if (userProfile.role === 'admin' || userProfile.role === 'motoboy') {
+    if (
+      userProfile.role === 'admin' ||
+      (userProfile.role === 'motoboy' && !isUnverifiedMotoboy)
+    ) {
       const expensesSource =
         userProfile.role === 'admin'
           ? query(collection(db, 'motoboyExpenses'), where('amount', '>', 0))
@@ -1240,6 +1252,9 @@ function RafinhaApp() {
     }
     setManualVerifiedUid(null);
     setStaffGatePassword('');
+    setShowStaffGatePassword(false);
+    setStaffVerifyError(null);
+    setMotoboyAuthModalOpen(false);
     setMotoboyViewMode('cliente');
     setSessionUid(null);
     setUserProfile(null);
@@ -1354,6 +1369,11 @@ function RafinhaApp() {
         role: fullAccount.role,
       });
       setStaffVerifyUid(gUser.uid);
+      if (fullAccount.role === 'motoboy' && motoboyAuthModalOpen) {
+        setMotoboyAuthModalOpen(false);
+        setMotoboyViewMode('motoboy');
+        setMotoboyTab('general');
+      }
     } catch (err) {
       setStaffVerifyError(
         formatFirebaseAuthError(err, 'Erro ao confirmar acesso.')
@@ -1744,7 +1764,8 @@ function RafinhaApp() {
   }
 
   if (
-    (fullAccount.role === 'motoboy' || fullAccount.role === 'balcao') &&
+    (fullAccount.role === 'balcao' ||
+      (fullAccount.role === 'motoboy' && motoboyViewMode === 'motoboy')) &&
     !staffSessionReady
   ) {
     const roleTitle =
@@ -1776,6 +1797,7 @@ function RafinhaApp() {
         }
         setManualVerifiedUid(fullAccount.uid);
         setStaffGatePassword('');
+        setShowStaffGatePassword(false);
       } finally {
         setVerifyingStaffAccess(false);
       }
@@ -1799,7 +1821,7 @@ function RafinhaApp() {
               {hasManualPass
                 ? `Digite a senha manual de ${roleTitle} (${
                     fullAccount.privateInfo?.fullName || fullAccount.displayName
-                  }) ou confirme via Google abaixo.`
+                  })${fullAccount.privateInfo?.email ? ' ou confirme via Google abaixo' : ''}.`
                 : `A conta de ${roleTitle} (${
                     fullAccount.privateInfo?.fullName || fullAccount.displayName
                   }) precisa confirmar acesso ou ter uma senha manual definida em Contas e Cargos > Editar.`}
@@ -1817,12 +1839,25 @@ function RafinhaApp() {
               <div className="relative">
                 <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
-                  type="password"
+                  type={showStaffGatePassword ? 'text' : 'password'}
+                  autoFocus
                   value={staffGatePassword}
                   onChange={(e) => setStaffGatePassword(e.target.value)}
                   placeholder="Senha manual de acesso"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#23388F]"
+                  className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#23388F]"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowStaffGatePassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                  aria-label={showStaffGatePassword ? 'Ocultar senha' : 'Mostrar senha'}
+                >
+                  {showStaffGatePassword ? (
+                    <EyeOff className="w-4 h-4" />
+                  ) : (
+                    <Eye className="w-4 h-4" />
+                  )}
+                </button>
               </div>
               <button
                 type="submit"
@@ -1835,8 +1870,8 @@ function RafinhaApp() {
             </form>
           )}
 
-          {authInitialized && (
-            <div className="space-y-2.5 pt-1">
+          <div className="space-y-2.5 pt-1">
+            {authInitialized && fullAccount.privateInfo?.email && (
               <button
                 type="button"
                 disabled={verifyingStaffAccess}
@@ -1852,15 +1887,29 @@ function RafinhaApp() {
                   ? 'Confirmando...'
                   : `Confirmar com Google (${roleTitle})`}
               </button>
+            )}
+            {fullAccount.role === 'motoboy' && (
               <button
                 type="button"
-                onClick={handleLogout}
+                onClick={() => {
+                  setMotoboyViewMode('cliente');
+                  setStaffVerifyError(null);
+                  setStaffGatePassword('');
+                  setShowStaffGatePassword(false);
+                }}
                 className="w-full py-2.5 px-5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
               >
-                Sair da Conta
+                Voltar para Cliente
               </button>
-            </div>
-          )}
+            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              className="w-full py-2.5 px-5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-colors cursor-pointer"
+            >
+              Sair da Conta
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -2207,14 +2256,21 @@ function RafinhaApp() {
               <button
                 type="button"
                 onClick={() => {
-                  const next = motoboyViewMode === 'motoboy' ? 'cliente' : 'motoboy';
-                  setMotoboyViewMode(next);
                   setMobileSubmenuOpen(false);
-                  if (next === 'cliente') {
+                  if (motoboyViewMode === 'motoboy') {
+                    setMotoboyViewMode('cliente');
                     setCustomerTab('menu');
-                  } else {
-                    setMotoboyTab('general');
+                    return;
                   }
+                  if (!staffSessionReady) {
+                    setStaffVerifyError(null);
+                    setStaffGatePassword('');
+                    setShowStaffGatePassword(false);
+                    setMotoboyAuthModalOpen(true);
+                    return;
+                  }
+                  setMotoboyViewMode('motoboy');
+                  setMotoboyTab('general');
                 }}
                 title={
                   motoboyViewMode === 'motoboy'
@@ -2548,6 +2604,186 @@ function RafinhaApp() {
           ))}
         </div>
       )}
+      {/* Motoboy Password Modal when switching from Cliente -> Aba Motoboy */}
+      {motoboyAuthModalOpen &&
+        fullAccount.role === 'motoboy' &&
+        !staffSessionReady && (
+          <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
+            <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-slate-200 p-6 sm:p-7 space-y-5">
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-11 h-11 rounded-2xl bg-[#E11D23]/10 text-[#E11D23] flex items-center justify-center shrink-0">
+                    <Truck className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#23388F]/10 text-[#23388F] text-[11px] font-bold">
+                      <KeyRound className="w-3 h-3" />
+                      Acesso Aba Motoboy
+                    </span>
+                    <h3 className="text-lg font-extrabold text-slate-900 mt-0.5">
+                      Digite sua Senha de Acesso
+                    </h3>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMotoboyAuthModalOpen(false);
+                    setStaffVerifyError(null);
+                    setStaffGatePassword('');
+                    setShowStaffGatePassword(false);
+                  }}
+                  className="text-slate-400 hover:text-slate-700 p-1 cursor-pointer"
+                  aria-label="Fechar"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <p className="text-sm text-slate-600 leading-relaxed">
+                Colaborador identificado:{' '}
+                <strong className="text-slate-800">
+                  {fullAccount.privateInfo?.fullName || fullAccount.displayName}
+                </strong>
+              </p>
+
+              {staffVerifyError && (
+                <div className="p-3 rounded-xl bg-red-50 border border-red-200 text-xs sm:text-sm text-red-700 font-medium">
+                  {staffVerifyError}
+                </div>
+              )}
+
+              {fullAccount.privateInfo?.accessPasswordHash ? (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    setStaffVerifyError(null);
+                    if (!staffGatePassword.trim()) {
+                      setStaffVerifyError('Digite sua senha de acesso manual para continuar.');
+                      return;
+                    }
+                    setVerifyingStaffAccess(true);
+                    try {
+                      const ok = await verifyUserAccessPassword(
+                        staffGatePassword,
+                        fullAccount.privateInfo
+                      );
+                      if (!ok) {
+                        setStaffVerifyError(
+                          'Senha manual incorreta. Caso tenha esquecido, peça ao Administrador para redefinir em Contas e Cargos > Editar.'
+                        );
+                        return;
+                      }
+                      try {
+                        sessionStorage.setItem(
+                          MANUAL_VERIFIED_STORAGE_KEY,
+                          fullAccount.uid
+                        );
+                      } catch {
+                        // Ignore storage error
+                      }
+                      setManualVerifiedUid(fullAccount.uid);
+                      setStaffGatePassword('');
+                      setShowStaffGatePassword(false);
+                      setMotoboyAuthModalOpen(false);
+                      setMotoboyViewMode('motoboy');
+                      setMotoboyTab('general');
+                    } finally {
+                      setVerifyingStaffAccess(false);
+                    }
+                  }}
+                  className="space-y-3"
+                >
+                  <div>
+                    <label
+                      htmlFor="motoboy-switch-password"
+                      className="block text-xs font-semibold text-slate-700 mb-1.5"
+                    >
+                      Senha de Acesso Manual *
+                    </label>
+                    <div className="relative">
+                      <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        id="motoboy-switch-password"
+                        type={showStaffGatePassword ? 'text' : 'password'}
+                        required
+                        autoFocus
+                        value={staffGatePassword}
+                        onChange={(e) => setStaffGatePassword(e.target.value)}
+                        placeholder="Digite a senha definida pelo administrador"
+                        className="w-full pl-10 pr-10 py-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#23388F]"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowStaffGatePassword((prev) => !prev)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
+                        aria-label={showStaffGatePassword ? 'Ocultar senha' : 'Mostrar senha'}
+                      >
+                        {showStaffGatePassword ? (
+                          <EyeOff className="w-4 h-4" />
+                        ) : (
+                          <Eye className="w-4 h-4" />
+                        )}
+                      </button>
+                    </div>
+                    <p className="text-[11px] text-slate-500 mt-1.5">
+                      Esqueceu a senha? Solicite ao Administrador em Contas e Cargos &gt; Editar.
+                    </p>
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={verifyingStaffAccess}
+                    className="w-full py-3 px-5 rounded-xl bg-[#23388F] hover:bg-[#1a2c73] text-white font-bold text-sm transition-colors flex items-center justify-center gap-2 shadow-sm disabled:opacity-60 cursor-pointer"
+                  >
+                    <KeyRound className="w-4 h-4" />
+                    {verifyingStaffAccess ? 'Verificando...' : 'Entrar na Aba Motoboy'}
+                  </button>
+                </form>
+              ) : (
+                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-900 space-y-1.5">
+                  <p className="font-bold">Senha manual ainda não definida</p>
+                  <p>
+                    O administrador ainda não definiu uma senha manual para esta conta em{' '}
+                    <strong>Contas e Cargos &gt; Editar</strong>.
+                    {fullAccount.privateInfo?.email
+                      ? ' Você pode confirmar pelo Google abaixo ou pedir a senha ao administrador.'
+                      : ' Peça ao administrador para cadastrar uma senha manual.'}
+                  </p>
+                </div>
+              )}
+
+              <div className="pt-2 space-y-2 border-t border-slate-200">
+                {authInitialized && fullAccount.privateInfo?.email && (
+                  <button
+                    type="button"
+                    disabled={verifyingStaffAccess}
+                    onClick={handleConfirmStaffAccess}
+                    className="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                  >
+                    <Shield className="w-4 h-4 text-[#23388F]" />
+                    {verifyingStaffAccess
+                      ? 'Confirmando...'
+                      : 'Confirmar Acesso com Google'}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  disabled={verifyingStaffAccess}
+                  onClick={() => {
+                    setMotoboyAuthModalOpen(false);
+                    setStaffVerifyError(null);
+                    setStaffGatePassword('');
+                    setShowStaffGatePassword(false);
+                  }}
+                  className="w-full py-2 text-xs font-semibold text-slate-500 hover:text-slate-800 cursor-pointer"
+                >
+                  Continuar como Cliente
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
     </div>
   );
 }
