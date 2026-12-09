@@ -52,7 +52,11 @@ import {
   Wallet,
   X,
 } from 'lucide-react';
-import { auth, createGoogleProviderForEmail } from '../firebase';
+import {
+  auth,
+  createGoogleProviderForEmail,
+  formatFirebaseAuthError,
+} from '../firebase';
 import {
   AdminSecurityConfig,
   AdminTab,
@@ -2574,12 +2578,7 @@ export const AdminView: React.FC<AdminViewProps> = ({
         'Defina agora a nova senha das abas administrativas.'
       );
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Erro ao reautenticar.';
-      setPinError(
-        msg.includes('popup-closed')
-          ? 'Verificação Google fechada antes de concluir.'
-          : msg
-      );
+      setPinError(formatFirebaseAuthError(err, 'Erro ao reautenticar.'));
     } finally {
       setPinBusy(false);
     }

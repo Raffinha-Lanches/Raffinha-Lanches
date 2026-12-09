@@ -41,6 +41,7 @@ import {
   auth,
   createGoogleProviderForEmail,
   db,
+  formatFirebaseAuthError,
   handleFirestoreError,
   OperationType,
 } from './firebase';
@@ -1303,11 +1304,8 @@ function RafinhaApp() {
       });
       setAdminVerifyUid(gUser.uid);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Erro ao confirmar acesso.';
       setAdminVerifyError(
-        msg.includes('popup-closed')
-          ? 'Janela de verificação fechada antes de concluir.'
-          : msg
+        formatFirebaseAuthError(err, 'Erro ao confirmar acesso.')
       );
     } finally {
       setVerifyingAdminAccess(false);
@@ -1357,11 +1355,8 @@ function RafinhaApp() {
       });
       setStaffVerifyUid(gUser.uid);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Erro ao confirmar acesso.';
       setStaffVerifyError(
-        msg.includes('popup-closed')
-          ? 'Janela de verificação Google fechada antes de concluir.'
-          : msg
+        formatFirebaseAuthError(err, 'Erro ao confirmar acesso.')
       );
     } finally {
       setVerifyingStaffAccess(false);

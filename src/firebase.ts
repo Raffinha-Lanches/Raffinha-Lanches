@@ -22,6 +22,32 @@ export function createGoogleProviderForEmail(emailHint?: string): GoogleAuthProv
 
 export const adminGoogleProvider = createGoogleProviderForEmail(BOOTSTRAP_ADMIN_EMAIL);
 
+export function formatFirebaseAuthError(
+  error: unknown,
+  fallbackMessage = 'Erro ao validar acesso.'
+): string {
+  const msg = error instanceof Error ? error.message : String(error || '');
+  const code =
+    typeof error === 'object' && error !== null && 'code' in error
+      ? String((error as { code?: unknown }).code || '')
+      : '';
+
+  if (code === 'auth/unauthorized-domain' || msg.includes('auth/unauthorized-domain')) {
+    const hostname =
+      typeof window !== 'undefined' && window.location?.hostname
+        ? window.location.hostname
+        : 'este domínio';
+    return `Domínio "${hostname}" não autorizado no projeto Firebase "${firebaseConfig.projectId}". Adicione "${hostname}" em Authentication > Settings > Domínios autorizados (ou entre usando celular + senha manual).`;
+  }
+  if (code === 'auth/popup-closed-by-user' || msg.includes('popup-closed')) {
+    return 'Janela de verificação fechada antes de concluir.';
+  }
+  if (code === 'auth/popup-blocked' || msg.includes('popup-blocked')) {
+    return 'O navegador bloqueou a janela do Google. Permita pop-ups para este site e tente novamente.';
+  }
+  return msg || fallbackMessage;
+}
+
 export enum OperationType {
   CREATE = 'create',
   UPDATE = 'update',

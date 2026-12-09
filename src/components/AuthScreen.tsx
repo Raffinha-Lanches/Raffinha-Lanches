@@ -10,7 +10,11 @@ import {
   ShieldCheck,
   UserPlus,
 } from 'lucide-react';
-import { auth, createGoogleProviderForEmail } from '../firebase';
+import {
+  auth,
+  createGoogleProviderForEmail,
+  formatFirebaseAuthError,
+} from '../firebase';
 import { formatCPF, formatPhone } from '../data/seedData';
 import {
   BOOTSTRAP_ADMIN_EMAIL,
@@ -156,12 +160,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
       });
       onEnterSession(verifiedProfile.uid, verifiedProfile.role);
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Erro ao validar acesso.';
-      setError(
-        msg.includes('popup-closed')
-          ? 'Janela de verificação fechada antes de concluir.'
-          : msg
-      );
+      setError(formatFirebaseAuthError(err, 'Erro ao validar acesso.'));
     } finally {
       setLoading(false);
     }
