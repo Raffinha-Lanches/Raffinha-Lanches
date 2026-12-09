@@ -1513,7 +1513,7 @@ export const DEFAULT_WHATSAPP_QUICK_REPLIES: WhatsappQuickReply[] = [
   {
     id: 'qr_em_preparo',
     label: 'Em preparo',
-    text: 'Olá! Seu pedido já está sendo preparado na chapa da Rafinha Lanches.',
+    text: 'Olá! Seu pedido já está sendo preparado na chapa da Raffinha Lanches.',
   },
   {
     id: 'qr_saiu_entrega',

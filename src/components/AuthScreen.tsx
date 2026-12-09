@@ -331,12 +331,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
         <div className="lg:col-span-5 halftone-blue text-white p-8 sm:p-10 flex flex-col items-center justify-center text-center relative overflow-hidden">
           <img
             src={`${import.meta.env.BASE_URL}assets/aistudio/image_ba63f9f6.png`}
-            alt="Logo Rafinha Lanches"
+            alt="Logo Raffinha Lanches"
             referrerPolicy="no-referrer"
             className="w-36 h-36 sm:w-44 sm:h-44 rounded-3xl object-cover shadow-xl ring-4 ring-white/20 bg-[#23388F] mb-6"
           />
           <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
-            Rafinha Lanches
+            Raffinha Lanches
           </h1>
           <p className="text-sm sm:text-base text-blue-100 mt-2">
             Xis Prensados, Hambúrgueres, Porções & Delivery
@@ -540,7 +540,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
               <div className="space-y-5">
                 <div>
                   <h3 className="text-2xl font-bold text-slate-900">
-                    Acessar Rafinha Lanches
+                    Acessar Raffinha Lanches
                   </h3>
                   <p className="text-sm text-slate-600 mt-1 leading-relaxed">
                     Informe seu número de celular cadastrado para continuar.

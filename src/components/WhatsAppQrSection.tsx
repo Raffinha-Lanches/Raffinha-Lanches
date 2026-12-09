@@ -108,7 +108,7 @@ export const WhatsAppQrSection: React.FC<WhatsAppQrSectionProps> = ({
     try {
       await sendMessage({
         to: digits,
-        text: 'Olá! Teste de conexão do WhatsApp da Rafinha Lanches funcionando em tempo real.',
+        text: 'Olá! Teste de conexão do WhatsApp da Raffinha Lanches funcionando em tempo real.',
       });
       onNotifyToast(
         'Mensagem enviada pelo seu WhatsApp!',

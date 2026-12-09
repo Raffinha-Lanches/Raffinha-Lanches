@@ -1478,12 +1478,12 @@ function RafinhaApp() {
             >
               <img
                 src={`${import.meta.env.BASE_URL}assets/aistudio/image_ba63f9f6.png`}
-                alt="Logo Rafinha Lanches"
+                alt="Logo Raffinha Lanches"
                 referrerPolicy="no-referrer"
                 className="w-10 h-10 rounded-xl object-cover bg-[#23388F] ring-2 ring-white/20"
               />
               <span className="text-lg sm:text-xl font-extrabold tracking-tight whitespace-nowrap">
-                Rafinha Lanches
+                Raffinha Lanches
               </span>
             </button>
 
@@ -1612,7 +1612,7 @@ function RafinhaApp() {
         </main>
 
         <footer className="bg-white border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-500">
-          Rafinha Lanches · Xis Prensados, Hambúrgueres, Porções, Bebidas &amp; Sobremesas
+          Raffinha Lanches · Xis Prensados, Hambúrgueres, Porções, Bebidas &amp; Sobremesas
         </footer>
 
         {toasts.length > 0 && (
@@ -2226,12 +2226,12 @@ function RafinhaApp() {
           >
             <img
               src={`${import.meta.env.BASE_URL}assets/aistudio/image_ba63f9f6.png`}
-              alt="Logo Rafinha Lanches"
+              alt="Logo Raffinha Lanches"
               referrerPolicy="no-referrer"
               className="w-10 h-10 rounded-xl object-cover bg-[#23388F] ring-2 ring-white/20"
             />
             <span className="text-lg sm:text-xl font-extrabold tracking-tight whitespace-nowrap">
-              Rafinha Lanches
+              Raffinha Lanches
             </span>
           </button>
 
@@ -2574,7 +2574,7 @@ function RafinhaApp() {
 
       {/* Clean Footer */}
       <footer className="bg-white border-t border-slate-200 py-5 px-4 text-center text-xs text-slate-500">
-        Rafinha Lanches · Xis Prensados, Hambúrgueres, Porções, Bebidas &amp; Sobremesas
+        Raffinha Lanches · Xis Prensados, Hambúrgueres, Porções, Bebidas &amp; Sobremesas
       </footer>
 
       {/* Real-Time Cross-Screen Toast Notifications */}

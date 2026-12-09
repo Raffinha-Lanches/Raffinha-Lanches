@@ -847,7 +847,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
         customerPhone: formattedCheckoutPhone,
         deliveryAddress:
           fulfillmentType === 'balcao'
-            ? 'Retirar no Balcão - Rafinha Lanches'
+            ? 'Retirar no Balcão - Raffinha Lanches'
             : deliveryAddress.trim(),
         fulfillmentType,
         items: orderItems,
@@ -909,7 +909,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
         <div>
           <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
             {activeTab === 'menu'
-              ? 'Cardápio Rafinha Lanches'
+              ? 'Cardápio Raffinha Lanches'
               : activeTab === 'orders'
               ? 'Meus Pedidos em Tempo Real'
               : activeTab === 'chat'
@@ -1057,7 +1057,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
             <div className="lg:col-span-6 min-h-[220px] sm:min-h-[280px] bg-slate-900">
               <img
                 src="https://images.unsplash.com/photo-1606131731446-5568d87113aa?auto=format&fit=crop&w=1200&q=80"
-                alt="Lanches, Tábuas e Porções Rafinha Lanches"
+                alt="Lanches, Tábuas e Porções Raffinha Lanches"
                 referrerPolicy="no-referrer"
                 className="w-full h-full lg:h-full object-cover"
               />
@@ -1207,7 +1207,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
                   Avaliações dos Clientes
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
-                  Opiniões reais de quem já recebeu seu lanche da Rafinha Lanches.
+                  Opiniões reais de quem já recebeu seu lanche da Raffinha Lanches.
                 </p>
               </div>
               {averageRatingInfo.count > 0 && (
@@ -1368,7 +1368,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
                         </div>
                         <p className="text-sm text-slate-700 font-medium">
                           {order.fulfillmentType === 'balcao'
-                            ? 'Retirada no Balcão — Rafinha Lanches'
+                            ? 'Retirada no Balcão — Raffinha Lanches'
                             : `Entrega em: ${order.deliveryAddress}`}
                         </p>
                       </div>
@@ -1642,7 +1642,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
 
       {activeTab === 'chat' && (
         <ChatPanel
-          title="Atendimento Rafinha Lanches"
+          title="Atendimento Raffinha Lanches"
           subtitle="Converse em tempo real com o Administrador sobre seu pedido"
           channel="admin_cliente"
           threadUserId={account.uid}
@@ -2349,7 +2349,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
                         <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 flex items-start gap-2.5">
                           <Store className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
                           <div className="text-xs text-emerald-900">
-                            <p className="font-bold">Retirada no Balcão — Rafinha Lanches</p>
+                            <p className="font-bold">Retirada no Balcão — Raffinha Lanches</p>
                             <p className="text-emerald-800 mt-0.5">
                               Sem taxa de entrega. Avisaremos em tempo real quando seu pedido estiver pronto para retirada!
                             </p>
@@ -2587,7 +2587,7 @@ export const CustomerView: React.FC<CustomerViewProps> = ({
                 <div className="inline-flex p-3 rounded-2xl border border-slate-200 bg-white shadow-xs">
                   <img
                     src={pixQrDataUrl}
-                    alt="QR Code Pix Rafinha Lanches"
+                    alt="QR Code Pix Raffinha Lanches"
                     className="w-52 h-52 object-contain"
                   />
                 </div>

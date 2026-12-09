@@ -677,7 +677,7 @@ export const WhatsAppChatHub: React.FC<WhatsAppChatHubProps> = ({
     }
     const text =
       newWaFirstMsg.trim() ||
-      'Olá! Aqui é da Rafinha Lanches. Como podemos ajudar?';
+      'Olá! Aqui é da Raffinha Lanches. Como podemos ajudar?';
     setStartingNewWa(true);
     try {
       const sent = await waSession.sendMessage({ to: digits, text });
@@ -713,7 +713,7 @@ export const WhatsAppChatHub: React.FC<WhatsAppChatHubProps> = ({
       items.push({
         id: 'qr_auto_pix',
         label: 'Chave Pix',
-        text: `Nossa Chave Pix para pagamento é: ${pixKey} (${financeSettings.pixMerchantName || 'Rafinha Lanches'}).`,
+        text: `Nossa Chave Pix para pagamento é: ${pixKey} (${financeSettings.pixMerchantName || 'Raffinha Lanches'}).`,
       });
     }
     return items;

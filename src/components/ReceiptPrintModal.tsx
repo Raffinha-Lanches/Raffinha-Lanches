@@ -224,7 +224,7 @@ export const ReceiptPrintModal: React.FC<ReceiptPrintModalProps> = ({
     if (payload.type === 'order') {
       const o = payload.order;
       const lines = [
-        'RAFINHA LANCHES',
+        'RAFFINHA LANCHES',
         `PEDIDO #${o.orderNumber} (${
           o.fulfillmentType === 'balcao'
             ? o.tableNumber
@@ -260,7 +260,7 @@ export const ReceiptPrintModal: React.FC<ReceiptPrintModalProps> = ({
 
     const c = payload;
     return [
-      `RAFINHA LANCHES - ${c.title}`,
+      `RAFFINHA LANCHES - ${c.title}`,
       `Emitido em: ${c.dateLabel} | Resp: ${c.closedByName}`,
       `Entregador/Local: ${c.motoboyName}`,
       `Pedidos (${c.orderNumbers.length}): ${c.orderNumbers.map((n) => `#${n}`).join(', ')}`,
@@ -353,7 +353,7 @@ ${sheetHtml}
         } leading-snug text-slate-900 space-y-2`}
       >
         <div className="text-center border-b border-dashed border-slate-400 pb-2">
-          <p className="font-extrabold text-sm tracking-wide">RAFINHA LANCHES</p>
+          <p className="font-extrabold text-sm tracking-wide">RAFFINHA LANCHES</p>
           <p className="text-[10px]">
             Cupom Não Fiscal · {getPaperSizeLabel(printerConfig.paperSize)}
             {totalCopies > 1 ? ` · ${copyIndex}ª Via` : ''}
@@ -478,7 +478,7 @@ ${sheetHtml}
       <div className="border-b-2 border-slate-900 pb-3 flex items-start justify-between gap-4">
         <div>
           <p className="text-xs font-bold uppercase text-[#23388F]">
-            Rafinha Lanches
+            Raffinha Lanches
           </p>
           <h3 className="text-xl font-extrabold">{closing.title}</h3>
           <p className="text-xs text-slate-600 mt-0.5">

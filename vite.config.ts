@@ -29,10 +29,10 @@ export default defineConfig(() => {
         ],
         manifest: {
           id: base,
-          name: 'Rafinha Lanches',
-          short_name: 'Rafinha',
+          name: 'Raffinha Lanches',
+          short_name: 'Raffinha',
           description:
-            'Rafinha Lanches: xis prensados, hambúrgueres na chapa, porções e delivery com acompanhamento em tempo real.',
+            'Raffinha Lanches: xis prensados, hambúrgueres na chapa, porções e delivery com acompanhamento em tempo real.',
           theme_color: '#23388F',
           background_color: '#23388F',
           display: 'standalone',

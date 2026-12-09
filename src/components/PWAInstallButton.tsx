@@ -55,7 +55,7 @@ export const PWAInstallButton: React.FC<PWAInstallButtonProps> = ({
                 </div>
                 <div>
                   <h3 className="text-base font-extrabold text-slate-900">
-                    Instalar Rafinha Lanches
+                    Instalar Raffinha Lanches
                   </h3>
                   <p className="text-xs text-slate-500">
                     No iPhone / iPad (Safari)

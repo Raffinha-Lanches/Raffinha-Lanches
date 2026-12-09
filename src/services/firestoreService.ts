@@ -1959,7 +1959,7 @@ export async function confirmOrderAndDeductStock(
         : `Pedido #${order.orderNumber} Confirmado — Na Chapa!`,
       body: options?.pixPaid
         ? 'Pagamento Pix aprovado! Seu pedido foi confirmado e já entrou em preparo na chapa.'
-        : 'A cozinha da Rafinha Lanches confirmou seu pedido e ele já entrou em preparo na chapa.',
+        : 'A cozinha da Raffinha Lanches confirmou seu pedido e ele já entrou em preparo na chapa.',
       type: 'order',
     });
   } catch (err) {
@@ -2228,7 +2228,7 @@ async function notifyOutForDeliveryViaMetaIfEnabled(
       ? ` Endereço: ${order.deliveryAddress.trim()}.`
       : '';
     const text =
-      `Olá, ${cleanCustomer}! Seu pedido #${order.orderNumber} da Rafinha Lanches acabou de sair para entrega com ${cleanMotoboy}.${sodaNote}${trocoNote}${addrNote}`;
+      `Olá, ${cleanCustomer}! Seu pedido #${order.orderNumber} da Raffinha Lanches acabou de sair para entrega com ${cleanMotoboy}.${sodaNote}${trocoNote}${addrNote}`;
 
     if (fin.whatsappProvider === 'meta_cloud') {
       const phoneNumberId = (fin.metaPhoneNumberId || '').trim();
