@@ -800,6 +800,7 @@ async function startServer() {
   } else {
     const distDir = path.resolve(__dirname, 'dist');
     if (fs.existsSync(distDir)) {
+      app.use('/Raffinha-Lanches', express.static(distDir));
       app.use('/RaffinhaLanches', express.static(distDir));
       app.use(express.static(distDir));
       app.get('*', (_req, res) => {
